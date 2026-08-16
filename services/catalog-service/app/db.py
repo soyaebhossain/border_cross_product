@@ -4,7 +4,6 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from .config import get_settings
-from .schema_upgrade import upgrade_sqlite_schema
 
 
 class Base(DeclarativeBase):
@@ -17,10 +16,6 @@ if settings.database_url.startswith("sqlite"):
     engine_kwargs["connect_args"] = {"check_same_thread": False}
 
 engine = create_engine(settings.database_url, **engine_kwargs)
-try:
-    upgrade_sqlite_schema(engine)
-except Exception as e:
-    print(f"⚠️  Schema upgrade failed: {e}. Continuing...")
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, expire_on_commit=False)
 
 

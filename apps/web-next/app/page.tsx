@@ -1,114 +1,15 @@
 import Link from "next/link";
-import { AppIcon } from "../components/app-icon";
-import { CategoryIcon } from "../components/category-icon";
 import { ProductCard } from "../components/product-card";
 import { browseProducts, getCategories } from "../lib/api";
 
 export default async function HomePage() {
-  const [catalog, categories] = await Promise.all([
-    browseProducts({ pageSize: 60 }).catch(() => null),
-    getCategories().catch(() => []),
-  ]);
-  const popularProducts = (() => {
-    if (!catalog) return [];
-    const selected = [];
-    const selectedIds = new Set<number>();
-    const representedCategories = new Set<string>();
-
-    for (const product of catalog.items) {
-      if (!product.image || representedCategories.has(product.category.slug)) continue;
-      selected.push(product);
-      selectedIds.add(product.id);
-      representedCategories.add(product.category.slug);
-      if (selected.length === 8) return selected;
-    }
-    for (const product of catalog.items) {
-      if (selectedIds.has(product.id)) continue;
-      selected.push(product);
-      if (selected.length === 8) break;
-    }
-    return selected;
-  })();
-  const featuredCategorySlugs = [
-    "mobile-accessories",
-    "laptop-pc-accessories",
-    "educational-academic-tools",
-    "creator-content-tools",
-    "ecommerce-packaging-supplies",
-    "home-organization-storage",
-    "fashion-accessories",
-    "beauty-tools-accessories",
-    "kitchen-utility-tools",
-    "office-desk-accessories",
-    "jewelry-gems-precious-metals",
-    "medical-products-accessories",
-  ];
-  const priorityCategories = featuredCategorySlugs.flatMap((slug) => {
-    const category = categories.find((item) => item.slug === slug);
-    return category ? [category] : [];
-  });
-  const featuredCategories = priorityCategories;
-
-  const lanes = [
-    { code: "CN", name: "China → Bangladesh", eta: "7–14 days", badge: "Best value" },
-    { code: "IN", name: "India → Bangladesh", eta: "5–9 days", badge: "Regional value" },
-    { code: "SG", name: "Singapore → Bangladesh", eta: "4–8 days", badge: "Fastest" },
-    { code: "TH", name: "Thailand → Bangladesh", eta: "6–12 days", badge: "Low risk" },
-  ];
-
-  return (
-    <main className="market-shell">
-      {catalog?.catalog_source === "snapshot" ? (
-        <div className="catalog-preview-notice" role="status">
-          <strong>Catalog preview</strong>
-          <span>Products are available to browse. Live quotes and ordering are temporarily unavailable.</span>
-        </div>
-      ) : null}
-      <section className="market-hero">
-        <div className="hero-copy">
-          <span className="hero-pill">AI-assisted cross-border sourcing</span>
-          <h1>Make every global sourcing decision with confidence.</h1>
-          <p>Compare landed cost, supplier reliability, delivery time and sourcing risk—then choose the best route for your business.</p>
-          <form action="/products" className="hero-search">
-            <input name="q" placeholder="What product are you sourcing?" />
-            <button>Search marketplace</button>
-          </form>
-          <div className="hero-trust"><span><AppIcon name="check" size={15} />{catalog ? `${catalog.total} products` : "Global product catalog"}</span><span><AppIcon name="check" size={15} />Explainable ranking</span><span><AppIcon name="check" size={15} />Landed-cost clarity</span></div>
-        </div>
-        <div className="lane-board-new">
-          <div className="lane-title"><span>Featured sourcing lanes</span><strong>Decision snapshot</strong></div>
-          {lanes.map((lane) => <div className="lane-item" key={lane.code}><b>{lane.code}</b><div><strong>{lane.name}</strong><span>{lane.eta}</span></div><em>{lane.badge}</em></div>)}
-          <p>Catalog origins also include Malaysia, Turkey and Vietnam. Scores combine cost, quality, reliability, delivery and risk.</p>
-        </div>
-      </section>
-
-      <section className="market-section">
-        <div className="market-section-title">
-          <div><span className="market-kicker">Browse by category</span><h2>Explore sourcing opportunities</h2></div>
-          <Link href="/products">View all categories →</Link>
-        </div>
-        <div className="category-strip">
-          {featuredCategories.map((category) => (
-            <Link key={category.id} href={`/products?category=${category.slug}`}>
-              <CategoryIcon name={category.name} />
-              <strong>{category.name}</strong>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="market-section">
-        <div className="market-section-title">
-          <div><span className="market-kicker">Live catalog</span><h2>Popular products</h2></div>
-          <Link href="/products">{catalog ? `Browse all ${catalog.total}` : "Browse catalog"} →</Link>
-        </div>
-        {popularProducts.length ? <div className="compact-grid">{popularProducts.map((product, index) => <ProductCard key={product.id} product={product} imagePriority={index < 4} />)}</div> : <div className="market-empty">Catalog is starting. Please refresh shortly.</div>}
-      </section>
-
-      <section className="decision-banner">
-        <div><span className="market-kicker">Built for better decisions</span><h2>More than a marketplace.</h2><p>Adjust your priorities and get an explainable supplier and country recommendation.</p></div>
-        <Link href="/products">Start sourcing →</Link>
-      </section>
-    </main>
-  );
+  const [catalog, categories] = await Promise.all([browseProducts({ pageSize: 8 }).catch(() => null), getCategories().catch(() => [])]);
+  return <main className="market-shell">
+    <section className="market-hero"><div className="hero-copy"><span className="hero-pill">AI-assisted cross-border sourcing</span><h1>Make every global sourcing decision with confidence.</h1><p>Compare landed cost, supplier reliability, delivery time and sourcing risk—then choose the best route for your business.</p><form action="/products" className="hero-search"><input name="q" placeholder="What product are you sourcing?"/><button>Search marketplace</button></form><div className="hero-trust"><span>✓ 350 products</span><span>✓ Explainable ranking</span><span>✓ Landed-cost clarity</span></div></div>
+      <div className="lane-board-new"><div className="lane-title"><span>Live sourcing lanes</span><strong>Decision snapshot</strong></div>{[{c:"CN",n:"China → Bangladesh",e:"7–14 days",b:"Best value"},{c:"SG",n:"Singapore → Bangladesh",e:"4–8 days",b:"Fastest"},{c:"TH",n:"Thailand → Bangladesh",e:"6–12 days",b:"Low risk"}].map(l=><div className="lane-item" key={l.c}><b>{l.c}</b><div><strong>{l.n}</strong><span>{l.e}</span></div><em>{l.b}</em></div>)}<p>Scores combine cost, quality, reliability, delivery and risk.</p></div>
+    </section>
+    <section className="market-section"><div className="market-section-title"><div><span className="market-kicker">Browse by category</span><h2>Explore sourcing opportunities</h2></div><Link href="/products">View all categories →</Link></div><div className="category-strip">{categories.slice(0,8).map(c=><Link key={c.id} href={`/products?category=${c.slug}`}><span>{c.name.slice(0,1)}</span><strong>{c.name}</strong></Link>)}</div></section>
+    <section className="market-section"><div className="market-section-title"><div><span className="market-kicker">Live catalog</span><h2>Popular products</h2></div><Link href="/products">Browse all {catalog?.total || 350} →</Link></div>{catalog?.items.length ? <div className="compact-grid">{catalog.items.map(p=><ProductCard key={p.id} product={p}/>)}</div> : <div className="market-empty">Catalog is starting. Please refresh shortly.</div>}</section>
+    <section className="decision-banner"><div><span className="market-kicker">Built for better decisions</span><h2>More than a marketplace.</h2><p>Adjust your priorities and get an explainable supplier and country recommendation.</p></div><Link href="/products">Start sourcing →</Link></section>
+  </main>;
 }

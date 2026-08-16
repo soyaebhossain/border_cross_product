@@ -1,43 +1,21 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import type { Route } from "next";
-import { getCountries, getProducts, quoteProductWithAi, saveQuote, type Country, type Product, type QuoteResponse } from "../../lib/api";
-import { formatBdt } from "../../lib/format";
-import { useLocale } from "../../lib/locale-context";
+import { getProducts, getCountries, quoteProduct, saveQuote, type Country, type Product, type QuoteResponse } from "../../lib/api";
 
 export default function QuotePage() {
-  const { locale } = useLocale();
   const [products, setProducts] = useState<Product[]>([]);
   const [countries, setCountries] = useState<Country[]>([]);
   const [selectedProductId, setSelectedProductId] = useState<number | null>(null);
   const [selectedVariantId, setSelectedVariantId] = useState<number | null>(null);
   const [form, setForm] = useState({ qty: 1, country: "CN", mode: "LOCAL", delivery_type: "DOOR" });
   const [response, setResponse] = useState<QuoteResponse | null>(null);
-  const [savedQuoteId, setSavedQuoteId] = useState<number | null>(null);
+  const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [catalogPreview, setCatalogPreview] = useState(false);
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const requestedVariant = Number(params.get("variant")) || null;
-    const requestedQty = Number(params.get("qty")) || 1;
-    const requestedCountry = params.get("country");
-    const requestedMode = params.get("mode");
-    setForm((prev) => ({ ...prev, qty: requestedQty, country: requestedCountry || prev.country, mode: requestedMode || prev.mode }));
-    getProducts().then((items) => {
-      setProducts(items);
-      setCatalogPreview(items.some(item => item.catalog_source === "snapshot"));
-      if (requestedVariant) {
-        const product = items.find((item) => item.variants.some((variant) => variant.id === requestedVariant));
-        if (product) {
-          setSelectedProductId(product.id);
-          setSelectedVariantId(requestedVariant);
-        }
-      }
-    }).catch(() => {});
+    getProducts().then(setProducts).catch(() => {});
     getCountries().then(setCountries).catch(() => {});
   }, []);
 
@@ -59,17 +37,16 @@ export default function QuotePage() {
     }
     setLoading(true);
     try {
-      const result = await quoteProductWithAi({
+      const result = await quoteProduct({
         variant_id: selectedVariantId,
         country: form.country,
         mode: form.mode,
         qty: Number(form.qty) || 1,
         delivery_type: form.delivery_type,
-        language: locale,
       });
       setResponse(result);
-      setSavedQuoteId(null);
-    } catch {
+      setSaved(false);
+    } catch (err) {
       setResponse(null);
       setError("Quote request failed. Please try a different product, country, or quantity.");
     } finally {
@@ -80,8 +57,8 @@ export default function QuotePage() {
   const handleSave = async () => {
     if (!response || !selectedVariantId) return;
     try {
-      const savedQuote = await saveQuote({ variant_id: selectedVariantId, country: form.country, mode: form.mode, qty: form.qty, delivery_type: form.delivery_type, response });
-      setSavedQuoteId(savedQuote.id);
+      await saveQuote({ variant_id: selectedVariantId, country: form.country, mode: form.mode, qty: form.qty, delivery_type: form.delivery_type, response });
+      setSaved(true);
     } catch { setError("Login is required to save this quote."); }
   };
 
@@ -89,27 +66,19 @@ export default function QuotePage() {
     if (!response?.breakdown) return null;
     return response.breakdown;
   }, [response]);
-  const aiExplanation = response?.ai_explanation;
-  const aiMetadata = response?.ai_metadata;
 
   return (
     <main className="shell shell--narrow">
       <div className="section">
-        {catalogPreview ? (
-          <div className="catalog-preview-notice" role="status">
-            <strong>Catalog preview</strong>
-            <span>Products and sourcing lanes are available to browse. Quote controls are read-only until the secure account service is online.</span>
-          </div>
-        ) : null}
         <div className="section__header">
           <div>
             <p className="eyebrow">Quote</p>
-            <h1>Request a sourcing estimate</h1>
+            <h2>Request a sourcing estimate</h2>
           </div>
         </div>
 
         <form className="form-card" onSubmit={handleSubmit}>
-          <fieldset className="form-grid" disabled={catalogPreview}>
+          <div className="form-grid">
             <div className="form-field">
               <label>Product</label>
               <select
@@ -191,11 +160,11 @@ export default function QuotePage() {
                 <option value="PICKUP">Pickup</option>
               </select>
             </div>
-          </fieldset>
+          </div>
 
           <div className="form-actions">
-            <button type="submit" className="button button--primary" disabled={loading || catalogPreview}>
-              {catalogPreview ? "Request quote unavailable" : loading ? "Requesting quote…" : "Request quote"}
+            <button type="submit" className="button button--primary" disabled={loading}>
+              {loading ? "Requesting quote…" : "Request quote"}
             </button>
             {error ? <div className="form-error">{error}</div> : null}
           </div>
@@ -212,74 +181,38 @@ export default function QuotePage() {
             <div className="quote-summary">
               <div>
                 <strong>Total</strong>
-                <span>{formatBdt(summary.total_bdt)}</span>
+                <span>BDT {summary.total_bdt}</span>
               </div>
               <div>
                 <strong>Product cost</strong>
-                <span>{formatBdt(summary.product_cost_bdt || summary.origin_price_bdt)}</span>
+                <span>BDT {summary.product_cost_bdt || summary.origin_price_bdt}</span>
               </div>
               <div>
                 <strong>Shipping</strong>
-                <span>{formatBdt(summary.shipping_bdt)}</span>
+                <span>BDT {summary.shipping_bdt}</span>
               </div>
               <div>
                 <strong>Customs duty</strong>
-                <span>{formatBdt(summary.customs_duty_bdt || summary.duty_vat_bdt)}</span>
+                <span>BDT {summary.customs_duty_bdt || summary.duty_vat_bdt}</span>
               </div>
               <div>
                 <strong>VAT / tax</strong>
-                <span>{formatBdt(summary.vat_tax_bdt || 0)}</span>
+                <span>BDT {summary.vat_tax_bdt || "0.00"}</span>
               </div>
               <div>
                 <strong>Handling</strong>
-                <span>{formatBdt(summary.handling_charge_bdt || summary.service_fee_bdt)}</span>
+                <span>BDT {summary.handling_charge_bdt || summary.service_fee_bdt}</span>
               </div>
               <div>
                 <strong>Advance</strong>
-                <span>{formatBdt(summary.advance_bdt)}</span>
+                <span>BDT {summary.advance_bdt}</span>
               </div>
               <div>
                 <strong>Remaining</strong>
-                <span>{formatBdt(summary.remaining_bdt)}</span>
+                <span>BDT {summary.remaining_bdt}</span>
               </div>
             </div>
-            <div className="form-actions">
-              <button type="button" className="button button--primary" onClick={handleSave} disabled={savedQuoteId !== null}>{savedQuoteId ? "Saved to comparisons" : "Save for comparison"}</button>
-            </div>
-            {aiExplanation ? (
-              <article className="form-card" aria-labelledby="ai-explanation-title">
-                <div className="section__header">
-                  <div>
-                    <p className="eyebrow">AI-assisted explanation</p>
-                    <h2 id="ai-explanation-title">সোর্সিং সিদ্ধান্তের ব্যাখ্যা</h2>
-                  </div>
-                  <span className={`admin-status admin-status--${aiExplanation.human_review_required ? "pending" : "approved"}`}>
-                    {aiExplanation.human_review_required ? "Human review required" : "No mandatory review"}
-                  </span>
-                </div>
-                <p>{aiExplanation.summary_bn}</p>
-                <div className="form-grid">
-                  <div><strong>Advantages</strong><ul>{aiExplanation.advantages.map((item) => <li key={item}>{item}</li>)}</ul></div>
-                  <div><strong>Risks</strong><ul>{aiExplanation.risks.length ? aiExplanation.risks.map((item) => <li key={item}>{item}</li>) : <li>No additional risk identified.</li>}</ul></div>
-                  <div><strong>Missing information</strong><ul>{aiExplanation.missing_information.map((item) => <li key={item}>{item}</li>)}</ul></div>
-                  <div><strong>Recommended checks</strong><ul>{aiExplanation.recommended_checks.map((item) => <li key={item}>{item}</li>)}</ul></div>
-                </div>
-                <small>
-                  {aiMetadata?.automation_available ? `Generated with ${aiMetadata.model || "local AI"}.` : "AI service unavailable; deterministic fallback shown."}
-                  {aiExplanation.confidence !== null ? ` Self-reported confidence: ${Math.round(aiExplanation.confidence * 100)}%.` : ""}
-                  {" "}All monetary values remain server-calculated.
-                </small>
-              </article>
-            ) : null}
-            {savedQuoteId ? (
-              <div className="save-success" role="status">
-                <div><strong>Quote saved successfully</strong><span>You can compare it later or continue directly to checkout.</span></div>
-                <div className="save-success__actions">
-                  <Link className="button button--ghost" href="/account/saved-quotes">View saved comparisons</Link>
-                  <Link className="button button--primary" href={`/account/saved-quotes/${savedQuoteId}/order` as Route}>Proceed to order</Link>
-                </div>
-              </div>
-            ) : null}
+            <div className="form-actions"><button type="button" className="button button--primary" onClick={handleSave} disabled={saved}>{saved ? "Quote saved" : "Save for comparison"}</button></div>
           </div>
         ) : null}
       </div>
