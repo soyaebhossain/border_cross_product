@@ -1,0 +1,172 @@
+{
+  "surface": "report",
+  "manifest": {
+    "version": 1,
+    "surface": "report",
+    "title": "SourceAI Developer Handoff Report",
+    "description": "Technical handoff for the active cross-border product sourcing platform.",
+    "generatedAt": "2026-08-06T00:00:00+06:00",
+    "sources": [
+      {"id":"repo-readme","label":"Active architecture and operations","path":"README.md"},
+      {"id":"git-history","label":"Reviewed target/main commit phases","path":"developer-handoff/commit-phases.sql"},
+      {"id":"sourcing-engine","label":"Sourcing recommendation implementation","path":"services/catalog-service/app/services/sourcing.py"},
+      {"id":"insight-engine","label":"CSV-backed insights implementation","path":"services/catalog-service/app/services/ai_insights.py"},
+      {"id":"automation-runbook","label":"Customer automation runbook","path":"docs/customer-automation-runbook.md"},
+      {"id":"deploy-config","label":"Deployment configuration","path":"render.yaml"},
+      {"id":"test-tree","label":"Backend and frontend verification inventory","path":"services/catalog-service/tests"}
+    ],
+    "tables": [
+      {
+        "id":"system-map",
+        "title":"Active system map",
+        "subtitle":"Maintained components on target/main and their current responsibilities",
+        "dataset":"system_map",
+        "source":{"label":"Reviewed active-system inventory","path":"developer-handoff/system-map.sql"},
+        "density":"spacious",
+        "layout":"full",
+        "defaultSort":{"field":"order","direction":"asc"},
+        "columns":[
+          {"field":"order","label":"#","format":"number"},
+          {"field":"area","label":"Area","type":"text"},
+          {"field":"location","label":"Location","type":"text"},
+          {"field":"status","label":"Status","type":"text"}
+        ]
+      },
+      {
+        "id":"work-register",
+        "title":"Completed work register",
+        "subtitle":"Feature groups evidenced by the active tree, documentation, and commit history",
+        "dataset":"work_register",
+        "source":{"label":"Reviewed delivered-work register","path":"developer-handoff/work-register.sql"},
+        "density":"spacious",
+        "layout":"full",
+        "defaultSort":{"field":"order","direction":"asc"},
+        "columns":[
+          {"field":"order","label":"#","format":"number"},
+          {"field":"workstream","label":"Workstream","type":"text"},
+          {"field":"delivered","label":"Delivered","type":"text"}
+        ]
+      },
+      {
+        "id":"priority-backlog",
+        "title":"Recommended next-work backlog",
+        "subtitle":"Priority reflects blockers to an honest, production-ready AI sourcing product",
+        "dataset":"priority_backlog",
+        "source":{"label":"Reviewed priority backlog","path":"developer-handoff/priority-backlog.sql"},
+        "density":"spacious",
+        "layout":"full",
+        "defaultSort":{"field":"priority","direction":"asc"},
+        "columns":[
+          {"field":"priority","label":"Priority","format":"number"},
+          {"field":"item","label":"Work item","type":"text"},
+          {"field":"reason","label":"Why it matters","type":"text"}
+        ]
+      }
+    ],
+    "charts": [
+      {
+        "id":"commit-phases",
+        "title":"Maintained-branch commits by delivery phase",
+        "subtitle":"Commit count by active development date on target/main; counts indicate change activity, not feature quality",
+        "type":"bar",
+        "intent":"comparison",
+        "question":"When did the major maintained-branch delivery phases occur?",
+        "rationale":"Four discrete delivery dates are best compared as bars; a line would imply continuous measurement between dates.",
+        "dataset":"commit_phases",
+        "sourceId":"git-history",
+        "encodings":{
+          "x":{"field":"phase","type":"nominal","label":"Delivery phase"},
+          "y":{"field":"commits","type":"quantitative","label":"Commits","format":"number"},
+          "tooltip":[
+            {"field":"date","type":"text","label":"Date"},
+            {"field":"focus","type":"text","label":"Primary focus"},
+            {"field":"commits","type":"quantitative","label":"Commits","format":"number"}
+          ]
+        },
+        "layout":"full",
+        "maxRows":4,
+        "surface":{"palette":{"kind":"categorical","colors":["blue"]},"legend":{"show":false}}
+      }
+    ],
+    "blocks": [
+      {"id":"title","type":"markdown","body":"# SourceAI Developer Handoff Report\n\n**Branch snapshot:** `target/main` at `b7a969b` · **Prepared:** 6 August 2026 · **Audience:** incoming developer"},
+      {"id":"summary","type":"markdown","body":"## Technical summary\n\nThe maintained product is a **Next.js storefront and role-aware admin control center backed by FastAPI, SQLAlchemy, Alembic, and PostgreSQL**. The Vercel deployment should use repository `Cross-Border-Product-Sourcing`, branch `main`, with project root `apps/web-next`; the backend is designed for Render.\n\nThe platform already covers catalog browsing, quotation and sourcing comparisons, customer accounts, orders, manual payments, invoices, support/disputes, notifications, audited administration, security hardening, responsive Bangla/English UI, deployment configuration, and automated tests.\n\nThe current recommendation layer is **deterministic decision support, not a real AI/LLM system**. It ranks sourcing choices using landed cost, ETA, supplier quality, reliability, risk rules, and buyer-selected weights. The file named `ai_insights.py` performs CSV aggregation and moving-period comparisons; it does not train or invoke an ML model.\n\nThe next developer should preserve this explainable baseline, first make deployment/data-provider integration reliable, then add a separately evaluated prediction or LLM layer. Do not market current heuristics as production AI."},
+      {"id":"branch","type":"markdown","body":"## Start from the maintained branch\n\nUse remote `target` (`soyaebhossain/Cross-Border-Product-Sourcing`) and branch `main`. At review time, `target/main` points to commit `b7a969b`. The locally checked-out `main` tracks a different remote (`origin`, repository `border_cross_product`) and is diverged; it is not the authoritative deployment branch.\n\nThe working directory also contains extensive uncommitted deletions and worktree-marker changes. Do not commit, discard, or merge those changes until their ownership is confirmed. The safest onboarding path is a clean clone or a new worktree based on `target/main`."},
+      {"id":"architecture-title","type":"markdown","body":"## The active architecture is a four-part application\n\nThe table below identifies the maintained runtime pieces. Retired root-level Vite and Django code must not be reintroduced into builds."},
+      {"id":"architecture-table","type":"markdown","body":"- **Web:** `apps/web-next` — active Next.js storefront, customer area, admin control center, bilingual UI and browser tests.\n- **API:** `services/catalog-service` — active FastAPI service, persistence, migrations, sourcing and security.\n- **Database:** PostgreSQL 16 is the production target; runtime SQLite files are retired.\n- **Worker:** `scripts.dispatch_notifications` dispatches queued provider messages.\n- **Local stack:** Docker Compose runs database, API, worker, web and optional gateway.\n- **Legacy:** root Vite and Django applications are retired and excluded from the active build."},
+      {"id":"delivered-title","type":"markdown","body":"## What has already been implemented\n\nThe delivered work is grouped by behavior rather than by individual commit. Each row tells the incoming developer what exists and what constraint to preserve."},
+      {"id":"delivered-table","type":"markdown","body":"- **Marketplace:** rebuilt in Next.js with responsive Bangla/English public and authenticated flows.\n- **Sourcing:** landed-cost, ETA, supplier reliability, risk and weighted ranking logic.\n- **Catalog:** expanded development catalog, origins, media, precious items and priority categories.\n- **Customer operations:** profiles, addresses, quotes, orders, invoices, payments, notifications, support and disputes.\n- **Administration:** catalog, supplier, quote, order, payment, user/role, audit, rules, analytics and support controls.\n- **Security:** MFA, session revocation, recovery, audit, safe cookies/origins and payment-proof controls.\n- **Automation:** durable notification outbox and provider-neutral dispatch worker.\n- **Data operations:** migrations, PII-free catalog transfer, backup and restore verification.\n- **Delivery:** Vercel/Render/Docker configuration, readiness checks, CI and browser/API test gates."},
+      {"id":"history-note","type":"markdown","body":"## Most maintained-branch activity landed in the July hardening cycle\n\nThe commit distribution shows an initial rebuild/deployment phase followed by a larger security, operations, catalog, media, and UI hardening phase. Use the chart only as a navigation aid into Git history: commit count does not measure completeness, effort, or code quality."},
+      {"id":"history-chart","type":"chart","chartId":"commit-phases"},
+      {"id":"ai-status","type":"markdown","body":"## The decision engine is useful but not yet genuine AI\n\n**What is automated:** quote construction, currency conversion, shipping bands, duty/VAT/service-fee calculation, ETA selection, supplier reliability scoring, risk classification, weighted country/route ranking, and plain-language reasons. The algorithm is reproducible and auditable.\n\n**What the “AI insights” endpoint does:** reads bundled CSV files, matches query terms, counts brands/regions/products, compares recent and prior period averages, computes market direction, and inserts results into fixed recommendation templates.\n\n**What is absent:** OpenAI/Gemini/Claude integration, embeddings or retrieval, fitted ML artifacts, a training pipeline, model registry/versioning, held-out evaluation, prediction monitoring, confidence calibration, and labelled outcomes. The research API explicitly leaves ranking precision, cost error, risk accuracy, decision time, and satisfaction metrics empty until evidence exists.\n\nTherefore, describe the product today as an **automated data-driven sourcing decision-support system**. Any future AI output should remain subordinate to deterministic price/tax calculations and expose its evidence, confidence, model version, and fallback behavior.","sourceId":"sourcing-engine"},
+      {"id":"automation","type":"markdown","body":"## Operational automation already exists\n\n- Order, payment, refund, tracking, support, and dispute events create in-app notifications and eligible email/SMS/WhatsApp outbox records.\n- A separate worker claims queued messages atomically, records delivery attempts, recovers stale claims, and supports failed-delivery requeue. Delivery is at-least-once, so provider-side idempotency remains necessary.\n- Manual payment proofs and decisions are append-only; administrative mutations create audit records.\n- Invoice identity/address/item data is snapshotted so later profile changes do not rewrite issued invoices.\n- Alembic migrations run before backend startup; readiness checks gate dependent services.\n\nReal external delivery requires provider credentials. Without them, the system intentionally records a failure rather than reporting fake success.","sourceId":"automation-runbook"},
+      {"id":"data-scope","type":"markdown","body":"## Catalog and data are broad, but seeded values remain demonstrative\n\nThe reviewed README states that the development catalog contains **27 categories and 610 products** across seven sourcing origins. Product media, precious metals/gems, priority everyday goods, travel/luggage, and pet-care segments were expanded.\n\nThese records are not live marketplace truth. Prices, routes, tariffs, supplier quality, product certifications, origin, HS classification, purity/grade, and import eligibility require independent verification or external feeds before commercial decisions. The catalog migration process intentionally excludes legacy user PII.","sourceId":"repo-readme"},
+      {"id":"security","type":"markdown","body":"## Security and administrative controls are intentionally strict\n\n- Customer, operator, and administrator routes are separated and enforced server-side.\n- Privileged users enroll TOTP MFA and receive one-time recovery codes; no production admin is auto-seeded.\n- Authentication recovery revokes active sessions and creates a credential-free audit event.\n- Production configuration fails closed for unsafe JWT, database, cookie, origin, MFA, payment-proof, notification, or monitoring settings.\n- Payment proof URLs require HTTPS and an explicit hostname allowlist.\n- Research analytics and exports are admin-only; CSV export protects against spreadsheet formula injection.\n- Database backup is not accepted until isolated restore verification succeeds.\n\nAvoid bypassing these controls for convenience in development. Use explicitly provisioned disposable test accounts for protected E2E tests."},
+      {"id":"frontend","type":"markdown","body":"## Frontend coverage spans public, customer, and operations workflows\n\n**Public:** home, categories, product listing/detail, quotation, research, login, and signup.\n\n**Customer:** dashboard, profile/company preferences, address book, saved quotes, quote-to-order flow, orders/detail, invoices/download, notifications/preferences, support tickets, conversations, and disputes.\n\n**Admin/operator:** dashboard/analytics, catalog/category/variant/media management, suppliers/offers, quotes, orders, payments, users/roles, business rules, settings, audit log, support, disputes, and notification outbox.\n\nThe UI supports Bangla/English presentation, responsive layouts, dark styling, role-aware navigation, and normalized product-card/media behavior. Server-side authorization—not hidden buttons—is the security boundary."},
+      {"id":"backend","type":"markdown","body":"## Backend behavior and persistence are production-oriented foundations\n\nThe FastAPI service owns identity, catalog, suppliers/offers, sourcing quotes, saved quotes, orders, manual payment verification/reversal/refunds, customer profiles and addresses, invoices, notifications, support/disputes, analytics, and administrative operations. SQLAlchemy models and Alembic migrations target PostgreSQL.\n\nSourcing cost calculation uses configured currency rates, seller offers, weight-based shipping cards, effective-dated duty rules, VAT, service-fee rules, and ETA rules. Missing heavy-freight bands are handled conservatively by repeating the largest configured band rather than returning free shipping."},
+      {"id":"deployment","type":"markdown","body":"## Deployment is configured, but go-live still depends on environment-owned work\n\nVercel must build `apps/web-next`; same-origin `/api` and `/media` routes proxy to the backend. Render configuration provisions PostgreSQL and a non-root FastAPI container, runs migrations, and checks readiness. Docker Compose provides PostgreSQL, API, notification worker, web, and optional Nginx gateway for local integration.\n\nBefore production use, confirm the exact Vercel domain and Render CORS/frontend settings match. The reviewed Render file names `https://cross-border-product-sourcing.vercel.app`, while the user supplied `https://cross-border-product-sourcing-u2eh.vercel.app/`; this mismatch can break authentication and CORS. Secrets, managed provider credentials, monitoring alerts, backup scheduling, verified restore drills, and the separately deployed notification worker remain operational gates.","sourceId":"deploy-config"},
+      {"id":"verification","type":"markdown","body":"## Verification exists at code, API, migration, security, and browser layers\n\nBackend checks cover account recovery, admin analytics, Alembic migrations, catalog migration, customer automation, seed data, identity security, observability, operational security/integrity, media, production foundations, public snapshots, and security hardening.\n\nThe expected local gates are Ruff, Pytest, a single Alembic head, frontend lint, TypeScript checking, Next.js production build, and Playwright public/role-isolation tests. CI also checks dependencies, Compose, containers, RBAC, payments, migrations, and deployment configuration.\n\nThis handoff is a static audit of `target/main`; it does not claim that the current production URL, Render service, external notification providers, or all tests were live-verified on 6 August 2026.","sourceId":"test-tree"},
+      {"id":"method","type":"markdown","body":"## Review scope and method\n\nScope was limited to the active `target/main` Git snapshot and its tracked documentation/code. Evidence included ordered commit history, active route and test inventories, README architecture/setup guidance, deployment descriptors, sourcing and insight services, and the customer automation runbook.\n\nA feature is marked delivered when tracked implementation or maintained documentation exists. This does not imply current production configuration, live third-party credentials, or business-data validity. AI claims were classified by inspecting dependencies and execution paths: deterministic formulas/aggregations are treated as automation, while learned-model or external-model inference would qualify as AI."},
+      {"id":"limitations","type":"markdown","body":"## Limitations and failure modes to keep visible\n\n- The production deployment was not authenticated or smoke-tested during this report.\n- Seeded sourcing and market CSV data can become stale and may not represent Bangladesh import reality.\n- Risk thresholds and recommendation weights are hand-authored; they have no labelled-outcome validation.\n- Research evaluation fields are placeholders until actual costs, confirmed risk outcomes, relevance labels, and UX events are collected.\n- Notification delivery depends on external provider configuration and a separately running worker.\n- Current uncommitted local changes are outside the reviewed branch snapshot and may contain unrelated or unfinished work.\n- Two remotes and multiple worktrees create a material risk of committing to the wrong repository or branch."},
+      {"id":"next-title","type":"markdown","body":"## Recommended next-work sequence\n\nTake the backlog in order. The first three items establish a safe baseline and honest measurement; AI integration should follow them, not precede them."},
+      {"id":"next-table","type":"markdown","body":"1. **Establish a clean branch and deployment baseline.** Record the canonical repository, branch, deployed commit and domain; run clean CI and production smoke checks.\n2. **Finish production operations.** Align CORS/domains, configure secrets/providers/monitoring, run a restore drill and verify the notification worker.\n3. **Instrument decision outcomes.** Collect actual landed cost, delay, defect, conversion, override and satisfaction labels with privacy controls.\n4. **Connect authoritative sourcing feeds.** Add freshness, provenance, reconciliation and fallbacks for prices, tariffs, routes and suppliers.\n5. **Benchmark the deterministic engine.** Measure ranking quality, cost error, risk performance and segment-level failures.\n6. **Implement one genuine AI use case.** Ship model/prompt versioning, evaluation, confidence, provenance, fallback, monitoring and human override together.\n7. **Ground any explanation assistant.** Cite approved records, keep monetary calculations deterministic, test prompt injection and surface uncertainty.\n8. **Pilot and recalibrate.** Define acceptance thresholds, rollback ownership and retraining/review cadence."},
+      {"id":"onboarding","type":"markdown","body":"## Incoming developer onboarding checklist\n\n1. Clone `soyaebhossain/Cross-Border-Product-Sourcing` or create a clean worktree from `target/main`; never start by cleaning the current dirty root.\n2. Read `README.md`, `docs/launch-acceptance-checklist.md`, `docs/production-security-runbook.md`, `docs/admin-operations-backend.md`, `docs/dashboard-metric-contract.md`, `docs/customer-automation-runbook.md`, and `docs/frontend-e2e.md`.\n3. Copy `.env.example` to an untracked `.env` and replace development placeholders; never commit secrets.\n4. Install backend and frontend dependencies, apply Alembic migrations, and provision admin/test identities through the supplied scripts.\n5. Run backend lint/tests/migration-head checks and frontend lint/type/build/public E2E checks before editing. Save the baseline result.\n6. Verify Vercel root and backend proxy variables, Render database/API health, CORS/cookie domain alignment, and whether a notification worker exists.\n7. Choose one bounded backlog item, create a feature branch, add tests and documentation, and open a small reviewable pull request.\n8. For AI work, version datasets/features/models/prompts, keep deterministic cost calculations authoritative, record confidence and provenance, provide a fallback, and measure against labelled outcomes."},
+      {"id":"questions","type":"markdown","body":"## Questions the project owner should resolve\n\n- Which Vercel URL is canonical, and which Git commit is currently deployed?\n- Is the Render backend live, and does it use a managed PostgreSQL database containing only approved catalog/customer data?\n- Which notification channels and vendors are actually required at launch?\n- Which decision should the first genuine AI feature improve: demand forecast, supplier risk, landed-cost error, route selection, or explanation/search?\n- What labelled historical outcomes are legally and operationally available for model evaluation?\n- What accuracy, latency, cost, explainability, and human-review thresholds define acceptance?\n- Who owns tariff/HS-code, supplier-verification, certification, and price-feed freshness?"}
+    ]
+  },
+  "snapshot": {
+    "version": 1,
+    "generatedAt": "2026-08-06T00:00:00+06:00",
+    "status": "ready",
+    "datasets": {
+      "system_map": [
+        {"order":1,"area":"Web application","location":"apps/web-next","status":"Active","responsibility":"Next.js public storefront, customer account, admin control center, Bangla/English UI, E2E tests"},
+        {"order":2,"area":"API service","location":"services/catalog-service","status":"Active","responsibility":"FastAPI business APIs, SQLAlchemy persistence, Alembic migrations, security, sourcing and automation"},
+        {"order":3,"area":"Database","location":"PostgreSQL 16","status":"Active target","responsibility":"Transactional production data; SQLite is not the production deployment target"},
+        {"order":4,"area":"Worker","location":"scripts.dispatch_notifications","status":"Configured","responsibility":"Email/SMS/WhatsApp outbox dispatch, claims, attempts and failure tracking"},
+        {"order":5,"area":"Local orchestration","location":"docker-compose.yml","status":"Active","responsibility":"PostgreSQL, API, notification worker, web and optional gateway"},
+        {"order":6,"area":"Edge gateway","location":"gateway/nginx.conf","status":"Baseline","responsibility":"Local/reverse-proxy topology; managed production edge owns TLS"},
+        {"order":7,"area":"Legacy apps","location":"root Vite and backend Django","status":"Retired","responsibility":"Not part of active build; do not restore without an explicit migration decision"}
+      ],
+      "work_register": [
+        {"order":1,"workstream":"Marketplace rebuild","delivered":"Next.js storefront, product/category discovery, product detail, quotation flow and responsive bilingual experience","handoff":"Keep apps/web-next as Vercel root"},
+        {"order":2,"workstream":"Sourcing decisions","delivered":"Landed-cost calculation, ETA, risk rules, supplier reliability and weighted route/country ranking","handoff":"Heuristic and explainable; not validated ML"},
+        {"order":3,"workstream":"Catalog expansion","delivered":"27 categories, 610 development products, seven origins, precious items and priority everyday-goods segments","handoff":"Seed/demo values need live verification"},
+        {"order":4,"workstream":"Product media","delivered":"Curated media workflow, illustrative assets and normalized card/image behavior","handoff":"Preserve licensing/provenance checks for new media"},
+        {"order":5,"workstream":"Customer account","delivered":"Profile/company preferences, addresses, saved quotes, orders, invoices, notifications, support and disputes","handoff":"Ownership checks repeat at API layer"},
+        {"order":6,"workstream":"Payments and finance","delivered":"Append-only manual proof attempts/decisions, approval/rejection/reversal, refund and invoice state","handoff":"Human verification remains intentional"},
+        {"order":7,"workstream":"Admin operations","delivered":"Role-aware catalog, supplier, quote, order, payment, user, audit, support, dispute and notification management","handoff":"Admin/operator permissions differ"},
+        {"order":8,"workstream":"Identity and security","delivered":"Secure cookies/origins, MFA, recovery, session revocation, password controls, audit and proof-host validation","handoff":"Production config fails closed"},
+        {"order":9,"workstream":"Customer automation","delivered":"In-app notification plus provider-neutral email/SMS/WhatsApp outbox and worker","handoff":"Requires credentials and separately running worker"},
+        {"order":10,"workstream":"Data operations","delivered":"Alembic migrations, PII-free catalog transfer, backup and restore verification tooling","handoff":"Never upload legacy user SQLite data"},
+        {"order":11,"workstream":"Deployment","delivered":"Vercel Next.js safeguards, Render API/database blueprint, Docker Compose and readiness checks","handoff":"Canonical domain/CORS mismatch needs verification"},
+        {"order":12,"workstream":"Quality gates","delivered":"Backend, security, migration, seed, automation, build and browser test coverage plus CI checks","handoff":"Capture a clean baseline before changes"}
+      ],
+      "priority_backlog": [
+        {"priority":1,"item":"Establish a clean branch and deployment baseline","reason":"Two remotes, dirty local state and uncertain deployed commit can cause lost or misdirected work","done_when":"Canonical repo/branch/commit/domain are documented and clean CI plus production smoke results are recorded"},
+        {"priority":2,"item":"Finish production operations","reason":"CORS, secrets, providers, monitoring, backups and worker execution determine whether existing features actually work","done_when":"Go-live checklist passes with alerting, restore drill and real provider sandbox delivery"},
+        {"priority":3,"item":"Instrument decision outcomes","reason":"AI cannot be evaluated without actual landed cost, delays, defects, conversion, overrides and user feedback","done_when":"Versioned event/schema definitions collect outcome labels with privacy and retention controls"},
+        {"priority":4,"item":"Connect authoritative sourcing feeds","reason":"Seeded prices, tariffs, routes and supplier facts are not commercial truth","done_when":"Freshness, provenance, reconciliation and fallback rules exist for each critical input"},
+        {"priority":5,"item":"Benchmark deterministic recommendations","reason":"The heuristic is the baseline any model must beat","done_when":"Offline dataset reports ranking quality, landed-cost error, risk performance and segment-level failures"},
+        {"priority":6,"item":"Implement one genuine AI use case","reason":"A narrow measurable model is safer than adding a general AI label","done_when":"Versioned model/prompt, evaluation, confidence, provenance, fallback, monitoring and human override ship together"},
+        {"priority":7,"item":"Add an explanation assistant only after grounding","reason":"LLM prose without verified facts can create confident sourcing errors","done_when":"Responses cite approved records, never alter monetary truth, resist prompt injection and clearly flag uncertainty"},
+        {"priority":8,"item":"Run staged pilot and recalibration","reason":"Real outcomes will expose distribution shift and rule/model weaknesses","done_when":"Pilot acceptance thresholds pass and rollback/retraining ownership is documented"}
+      ],
+      "commit_phases": [
+        {"phase":"Baseline","date":"1 January 2026","commits":2,"focus":"Initial application and first dashboard/media fixes"},
+        {"phase":"Rebuild","date":"15 July 2026","commits":7,"focus":"Next.js rebuild, Vercel/Render and monorepo deployment"},
+        {"phase":"Hardening","date":"30 July 2026","commits":14,"focus":"Security, automation, proxy, catalog, media and UI hardening"},
+        {"phase":"Merge","date":"3 August 2026","commits":1,"focus":"Professional authentication UI work merged to main"}
+      ]
+    }
+  },
+  "sources": [
+    {"id":"repo-readme","label":"Active architecture and operations","path":"README.md"},
+    {"id":"git-history","label":"Reviewed target/main commit phases","path":"developer-handoff/commit-phases.sql"},
+    {"id":"sourcing-engine","label":"Sourcing recommendation implementation","path":"services/catalog-service/app/services/sourcing.py"},
+    {"id":"insight-engine","label":"CSV-backed insights implementation","path":"services/catalog-service/app/services/ai_insights.py"},
+    {"id":"automation-runbook","label":"Customer automation runbook","path":"docs/customer-automation-runbook.md"},
+    {"id":"deploy-config","label":"Deployment configuration","path":"render.yaml"},
+    {"id":"test-tree","label":"Backend and frontend verification inventory","path":"services/catalog-service/tests"}
+  ]
+}

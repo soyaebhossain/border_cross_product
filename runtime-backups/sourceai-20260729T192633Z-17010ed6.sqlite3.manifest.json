@@ -1,0 +1,10 @@
+{
+  "backup_format": "sqlite-online-backup",
+  "created_at": "2026-07-29T19:26:33.470684+00:00",
+  "database_engine": "sqlite",
+  "format_version": 1,
+  "schema_revision": null,
+  "sha256": "8e2756de19068437f58e163d25511e09103c469b5d2c45a6b24abdc82e83b9f8",
+  "size_bytes": 638976,
+  "table_count": 22
+}

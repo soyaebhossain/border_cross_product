@@ -1,0 +1,5 @@
+phase,date,commits,focus
+Initial baseline,2026-01-01,2,Initial application and first dashboard/media fixes
+Marketplace rebuild,2026-07-15,7,Next.js rebuild and Vercel/Render monorepo deployment
+Launch hardening,2026-07-30,14,Security automation proxy catalog media and UI hardening
+Main merge,2026-08-03,1,Professional authentication UI work merged to main
